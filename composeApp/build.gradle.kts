@@ -481,8 +481,15 @@ val desktopReleaseVersionCode = (
     ?.takeIf { it.isNotBlank() }
     ?.toIntOrNull()
     ?: 1
-val desktopReleasePackageVersion = jpackageCompatibleVersion(desktopReleaseVersionName)
-val windowsMsiUpgradeUuid = "395990ee-9b8a-3548-922c-e7a23a495b8d"
+val desktopReleasePackageVersion = providers.gradleProperty("nuvio.fork.packageVersion").orNull
+    ?.trim()?.takeIf { it.isNotBlank() }
+    ?: jpackageCompatibleVersion(desktopReleaseVersionName)
+// Fork settings, from gradle.properties. Defaults keep upstream behaviour.
+val desktopPackageName = providers.gradleProperty("nuvio.fork.desktopPackageName").orNull ?: "Nuvio"
+val updatesGithubOwner = providers.gradleProperty("nuvio.updates.owner").orNull ?: "NuvioMedia"
+val updatesGithubRepo = providers.gradleProperty("nuvio.updates.repo").orNull ?: "NuvioDesktop"
+val windowsMsiUpgradeUuid = providers.gradleProperty("nuvio.fork.windowsUpgradeUuid").orNull
+    ?: "395990ee-9b8a-3548-922c-e7a23a495b8d"
 val iosDistribution = (
     providers.gradleProperty("nuvio.ios.distribution").orNull
         ?: System.getenv("NUVIO_IOS_DISTRIBUTION")
@@ -1398,12 +1405,15 @@ compose.desktop {
             // Skiko's FrameWatcher calls System.gc() every 30 s while frames are
             // being rendered; as a full collection that is a 40-50 ms pause.
             "-XX:+ExplicitGCInvokesConcurrent",
+            "-Dnuvio.desktop.appName=$desktopPackageName",
+            "-Dnuvio.updates.owner=$updatesGithubOwner",
+            "-Dnuvio.updates.repo=$updatesGithubRepo",
             smokePlayerUrl?.takeIf { it.isNotBlank() }?.let { "-Dnuvio.desktop.smokePlayerUrl=$it" },
         )
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
-            packageName = "Nuvio"
+            packageName = desktopPackageName
             packageVersion = desktopReleasePackageVersion
             vendor = "Nuvio Media"
             if (isMacHost) {
@@ -1462,7 +1472,7 @@ compose.desktop {
                 upgradeUuid = windowsMsiUpgradeUuid
                 shortcut = true
                 menu = true
-                menuGroup = "Nuvio"
+                menuGroup = desktopPackageName
             }
             linux {
                 iconFile.set(project.file("src/desktopMain/resources/icons/nuvio-app-icon-transparent.png"))
