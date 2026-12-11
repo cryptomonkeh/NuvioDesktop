@@ -54,6 +54,10 @@ typedef enum mpv_event_id {
     MPV_EVENT_VIDEO_RECONFIG = 17,
 } mpv_event_id;
 
+typedef enum mpv_log_level {
+    MPV_LOG_LEVEL_ERROR = 20,
+} mpv_log_level;
+
 typedef enum mpv_end_file_reason {
     MPV_END_FILE_REASON_ERROR = 4,
 } mpv_end_file_reason;
