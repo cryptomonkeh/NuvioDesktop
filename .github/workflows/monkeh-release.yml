@@ -83,6 +83,7 @@ jobs:
             sed -i -E '/^[[:space:]]*(sdk\.dir|NUVIO_RELEASE_[A-Z_]+|NUVIO_MACOS_[A-Z_]+)[[:space:]]*=/d' local.properties
           else
             echo "No NUVIO_DESKTOP_LOCAL_PROPERTIES_BASE64 secret: building without Trakt and other API keys."
+            : > local.properties
           fi
 
       - name: Install WebView2 SDK
